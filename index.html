@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7fb">
+  <meta name="description" content="Подборка смартфонов с пробными объявлениями, фильтрами и выгрузкой в Excel.">
+  <link rel="canonical" href="https://vzorkin2010-tech.github.io/srez-demo/">
+  <title>Срез — подборка смартфонов</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="listings.js"></script>
+  <script defer src="xlsx.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#catalog">К объявлениям</a>
+  <header class="site-header" id="top">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top" aria-label="Срез, к началу страницы">
+        <span class="brand-mark" aria-hidden="true"></span><span>срез<span class="wordmark-dot">.</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Разделы сайта">
+        <a href="#catalog">Подборка</a>
+        <a href="#about">О данных</a>
+      </nav>
+      <button class="button button-outline header-export" id="export" type="button">
+        <span class="download-icon" aria-hidden="true"></span> Скачать Excel
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <p class="hero-label">Подборка смартфонов</p>
+        <h1 id="hero-title">Смартфоны<br>с рук.</h1>
+        <p class="hero-description">Сравнивай цены, память и состояние. Сохраняй подходящие варианты в Excel.</p>
+        <a class="button button-primary" href="#catalog">Смотреть объявления</a>
+      </div>
+      <div class="hero-media">
+        <img src="assets/hero.webp" width="900" height="700" alt="Три смартфона на светло-фиолетовом фоне">
+        <span class="demo-badge">Демоданные</span>
+      </div>
+    </section>
+
+    <section id="catalog" class="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-heading">
+        <h2 id="catalog-title">Объявления</h2>
+        <button class="text-button" type="button" id="reset" disabled>Сбросить фильтры</button>
+      </div>
+
+      <form id="filters" class="filters" aria-label="Фильтры объявлений">
+        <label class="field field-search"><span>Ключевые слова</span><span class="search-wrap"><span class="search-icon" aria-hidden="true"></span><input id="query" type="search" maxlength="120" placeholder="Например, iPhone 13 128 ГБ"></span></label>
+        <label class="field"><span>Город</span><select id="city"><option value="">Все города</option></select></label>
+        <fieldset class="field price-field"><legend>Цена, ₽</legend><div class="price-fields"><input id="min-price" type="number" min="0" max="1000000000" step="1" inputmode="numeric" aria-label="Цена от" aria-describedby="price-error" placeholder="От"><span aria-hidden="true">–</span><input id="max-price" type="number" min="0" max="1000000000" step="1" inputmode="numeric" aria-label="Цена до" aria-describedby="price-error" placeholder="До"></div></fieldset>
+      </form>
+      <p id="price-error" class="form-error" hidden></p>
+
+      <div class="results-bar">
+        <p id="result-count" aria-live="polite"></p>
+        <label class="sort"><span class="visually-hidden">Сортировка</span><select id="sort"><option value="recent">Сначала новые</option><option value="cheap">Сначала дешевле</option><option value="expensive">Сначала дороже</option><option value="oldest">Сначала старые</option></select></label>
+      </div>
+
+      <div id="grid" class="grid"></div>
+      <div id="empty-state" class="empty" hidden><h3 id="empty-title">Объявлений не найдено</h3><p id="empty-text">Попробуй другой запрос или измени диапазон цен.</p><button class="button button-outline" type="button" id="empty-reset">Показать все объявления</button></div>
+      <div class="load" id="load" hidden><button class="button button-outline" id="load-more" type="button">Показать ещё</button></div>
+      <noscript><p>Включи JavaScript, чтобы воспользоваться фильтрами и экспортом.</p></noscript>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="about">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="#top" aria-label="Срез, к началу страницы"><span class="brand-mark" aria-hidden="true"></span><span>срез<span class="wordmark-dot">.</span></span></a>
+      <p>Демонстрационная подборка. Объявления, цены и продавцы вымышлены.</p>
+    </div>
+  </footer>
+
+  <dialog class="detail-dialog" id="detail" aria-labelledby="detail-title">
+    <div class="detail-layout">
+      <div class="detail-media"><img id="detail-image" alt="" width="520" height="480"></div>
+      <div class="detail-content">
+        <button class="close" id="close" type="button" aria-label="Закрыть объявление" autofocus>×</button>
+        <p class="detail-badge">Демоданные</p>
+        <h2 id="detail-title"></h2>
+        <p class="detail-price" id="detail-price"></p>
+        <dl class="detail-facts">
+          <div><dt>Город</dt><dd id="detail-city"></dd></div>
+          <div><dt>Дата</dt><dd><time id="detail-date"></time></dd></div>
+          <div><dt>Продавец</dt><dd id="detail-seller"></dd></div>
+          <div><dt>Модель</dt><dd id="detail-model"></dd></div>
+          <div><dt>Память</dt><dd id="detail-storage"></dd></div>
+          <div><dt>Состояние</dt><dd id="detail-condition"></dd></div>
+        </dl>
+        <p class="detail-description" id="detail-description"></p>
+        <button class="button button-outline share" id="copy-link" type="button">Скопировать ссылку</button>
+        <p class="detail-status" id="detail-status" role="status"></p>
+      </div>
+    </div>
+  </dialog>
+  <div class="notice" id="notice" role="status" hidden></div>
+</body>
+</html>
